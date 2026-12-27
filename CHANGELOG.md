@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-27
+
 ### Added
 - SOP-11 and nine adaptive profiles for software, documents, research and media.
 - `keel quality` selects profiles and records final-file inspections.
