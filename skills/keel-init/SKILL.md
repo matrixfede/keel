@@ -10,11 +10,13 @@ Arguments: `[project_dir]`.
 Run, from the project root (`KEEL` is the plugin folder two levels above this `SKILL.md`
 — `${CLAUDE_PLUGIN_ROOT}` in Claude Code, `~/.gemini/config/plugins/keel` in Antigravity):
 
-In Oh My Pi, set `KEEL` to the plugin root two levels above this skill file before running the commands. Use `AGENT_BACKEND=omp` for fresh OMP sessions.
+In Oh My Pi, set `KEEL` to the linked checkout before running the command
+(default user link `$HOME/.omp/plugins/node_modules/keel-omp`). Pass the
+intended project root explicitly, especially inside nested repositories.
 
 ```bash
 KEEL="${KEEL:-${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}}"
-bash "$KEEL/bin/keel" init
+bash "$KEEL/bin/keel" init "$PWD"
 ```
 
 It is idempotent. It creates in the project:

@@ -76,12 +76,13 @@ omp plugin link "$HOME/.local/share/keel/omp"
 omp plugin list
 ```
 
-From a project where you want Keel, run the following. Initialization
+From the root of the project where you want Keel, run the following.
+Passing the directory explicitly keeps nested repositories separate. Initialization
 installs a Git pre-commit hook in that project. Check for an existing hook first.
 
 ```bash
 KEEL="$HOME/.local/share/keel/omp"
-bash "$KEEL/bin/keel" init
+bash "$KEEL/bin/keel" init "$PWD"
 AGENT_BACKEND=omp omp
 ```
 
