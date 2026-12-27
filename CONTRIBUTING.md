@@ -23,7 +23,7 @@ without adding a dependency".
 ## Running the tests
 
 ```bash
-bash tests/run_tests.sh          # 61 checks, ~20 s, no agent CLI or network needed
+bash tests/run_tests.sh          # includes quality tests, no agent CLI or network needed
 shellcheck -x -S warning scripts/*.sh scripts/hooks/*.sh adapters/*.sh tests/*.sh
 ```
 

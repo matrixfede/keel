@@ -9,7 +9,7 @@ standard; agents that do not read it natively get it through `adapters/`.
 `scripts/`, `prompts/`, the templates and `docs/AGENT_SOP.md` are in the project
 root) or installed once as a Claude Code, Codex or Antigravity plugin (then they
 are in the plugin folder, announced at session start as the *keel home*, and
-reached with `bash "<keel home>/bin/keel" <verify|graph|check|premortem|fanout|health>`).
+reached with `bash "<keel home>/bin/keel" <verify|quality|graph|check|premortem|fanout|health>`).
 Paths like `scripts/checker.sh` below mean "that file in the pack, wherever it
 lives". `PLAN.md`, `PROGRESS.md` and `logs/agent/` are always in the project.
 
@@ -45,9 +45,10 @@ In this turn:
    work in. If it does not exist, create it from `PLAN.template.md`.
 3. Fill in Objective, Active requirements, and the task table. The
    "Verification" column must be filled for EVERY row: a row without a
-   declared verification is not planned. For outputs that tests cannot judge
-   (documents, reports, analyses) the verification is `rubric` and the
-   criteria go in the plan (SOP-7).
+   declared verification is not planned. Select applicable quality profiles
+   for the deliverable (SOP-11). For editorial judgment use `rubric` only
+   when all four SOP-7 conditions hold, otherwise `user review`. Both
+   routes retain applicable file checks.
 4. Apply the fake edge test (SOP-8) to the "Depends on" column: an edge stays
    only if one task's output is really an input to the other. Writing order
    is not a dependency. Label independent tasks with a parallel group
@@ -177,10 +178,17 @@ Allowed statuses: `⬜ todo` · `🔄 in progress` · `✅ done` · `⛔ blocked
 
 ## 4. Verification gate
 
-Before every `✅` run the appropriate gate:
+Before every `✅` run the appropriate gate. For each output identify its
+audience, destination and risks. Load only relevant profiles with
+`python3 scripts/quality.py FILE [--profile NAME]` (SOP-11). Record required
+checks and evidence in the existing plan columns. Apply technology choices
+only when justified. Inspect the final format and record results before
+`verify.sh quality`. Missing evidence or a serious defect blocks closure
+regardless of rubric scores. A code check cannot certify a document.
 
 ```bash
-./scripts/verify.sh all          # static analysis + tests (+ plan graph)
+./scripts/verify.sh all          # code + graph + selected formatted outputs
+./scripts/verify.sh quality FILE # final-file preflight + inspection evidence
 ./scripts/verify.sh static       # lint / type check + plan graph only
 ./scripts/verify.sh unit         # unit tests only
 node scripts/snapshot_ui.mjs URL # frontend: screenshot + console errors

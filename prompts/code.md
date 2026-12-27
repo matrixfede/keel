@@ -25,6 +25,9 @@ Non-negotiables:
   notice could be fixed, you flag; you do not fix it on your own initiative
   (AGENTS.md §6).
 
+Select the relevant frontend, backend or infrastructure checks (SOP-11)
+and record evidence. Only add infrastructure for a demonstrated need.
+
 In this repository verification is not a matter of words: before `✅` you run
 `./scripts/verify.sh` and only the last line counts, `VERIFY: PASS`.
 

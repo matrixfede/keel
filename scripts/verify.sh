@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# verify.sh — single validation gate for coding agents.
-# Usage: ./scripts/verify.sh [all|static|unit|integration]
+# verify.sh — single validation gate for code and inspected artifacts.
+# Usage: ./scripts/verify.sh [all|static|unit|integration|quality FILE ...]
 # Result: last line "VERIFY: PASS" or "VERIFY: FAIL" + exit code.
 #
 # Detects the stack present automatically. Deliberately compact output: the
@@ -12,6 +12,12 @@ source "$(dirname "$0")/lib_paths.sh"
 cd "$KEEL_PROJECT" || exit 1
 
 MODE="${1:-all}"
+if [[ $# -gt 0 ]]; then shift; fi
+case "$MODE" in
+  quality) ;;
+  all|static|unit|integration) [[ $# -eq 0 ]] || { echo "VERIFY: FAIL (unexpected arguments)"; exit 2; } ;;
+  *) echo "VERIFY: FAIL (unknown mode: $MODE)"; exit 2 ;;
+esac
 FAIL=0
 mkdir -p logs/agent
 
@@ -71,6 +77,18 @@ if [[ "$MODE" == "integration" || "$MODE" == "all" ]]; then
   step "Integration tests"
   if [[ $PY -eq 1 ]] && has pytest; then
     run pytest -q --tb=short -m integration || true   # no marked tests = not an error
+  fi
+fi
+
+if [[ "$MODE" == "quality" ]]; then
+  step "Final artifacts"
+  run python3 "$KEEL_HOME/scripts/quality.py" --verify -- "$@"
+elif [[ "$MODE" == "all" ]]; then
+  step "Formatted outputs"
+  if [[ $PY -eq 0 && $JS -eq 0 ]]; then
+    run python3 "$KEEL_HOME/scripts/quality.py" --discover
+  else
+    run python3 "$KEEL_HOME/scripts/quality.py" --auto
   fi
 fi
 

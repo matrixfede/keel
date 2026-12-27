@@ -8,13 +8,17 @@ argument-hint: "<task#> <artifact> [more artifacts]"
 
 Whoever produced an artifact is not a good judge of it. The checker is a NEW context
 that sees only the artifact, runs three independent checks (accurate, current,
-references) and answers KEEP or DROP; the script — not the model — computes the final
-verdict (KEEP needs the model's KEEP and at least 2 checks out of 3) and seals it with
+references) plus a mandatory quality check and answers KEEP or DROP; the script — not the model — computes the final
+verdict (KEEP needs the model's KEEP and at least 2 checks out of 3 and no quality veto) and seals it with
 the artifact's SHA-256 in `logs/agent/checker_task<n>.txt`. The pre-commit hook reads
 that file; if the artifact changes afterwards the verdict expires.
 
 Plugin root (`KEEL`): two levels above this file (`${CLAUDE_PLUGIN_ROOT}` in Claude Code,
 `~/.gemini/config/plugins/keel` in Antigravity). For a diff, first `git diff > logs/agent/task<n>.diff`.
+
+For formatted outputs, first run the final-file inspection and `verify quality`
+(SOP-11). The independent reviewer must also inspect the artifact. If its tools
+cannot render the file, use a capable independent viewer and record that review.
 
 ## Preferred: a separate CLI session
 

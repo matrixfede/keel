@@ -24,7 +24,8 @@ Non-negotiables:
 
 If the result feeds a plan (`PLAN.md`), the task's verification is "run on a
 test dataset + comparison with expected" for the computation part (SOP-3) and
-a rubric for the written interpretation (SOP-7).
+user review for the interpretation unless it meets all four rubric conditions
+(SOP-7). Verify any final file separately (SOP-11).
 
 Style: plain language, technical term in parentheses on first use (AGENTS.md §5).
 Answer in the language the user writes in.

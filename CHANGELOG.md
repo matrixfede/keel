@@ -3,6 +3,19 @@
 All notable changes to keel. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- SOP-11 and nine adaptive profiles for software, documents, research and media.
+- `keel quality` selects profiles and records final-file inspections.
+  `verify quality` checks the file and its current inspection record.
+  `verify all` includes selected formatted outputs.
+
+### Fixed
+- The independent checker can reject unusable, inaccessible or unsafe files
+  even with three favorable checks. Formatted outputs require quality evidence.
+- Plans, prompts and SOP-7 now agree on when to use a rubric or user review.
+
 ## [1.2.0] — 2026-11-24
 
 Google Antigravity (`agy` CLI, IDE, Antigravity 2.0) plugin and headless CLI backend.

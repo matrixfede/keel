@@ -90,7 +90,8 @@ Standard mapping between task type and minimum mandatory verification:
 | Config / infrastructure | The tool's own validation command (dry-run)        |
 | Data pipeline           | Run on a test dataset + comparison with expected   |
 | Documentation           | Markdown lint + link check                         |
-| Report / analysis / text| Rubric loop: all criteria ≥ 8 (SOP-7)              |
+| Report / analysis / text| SOP-7 decision: rubric (all ≥ 8) or user review |
+| Formatted deliverable   | Final-file inspection + `verify.sh quality FILE` (SOP-11), plus applicable content checks |
 | Task marked `critical`  | Standard verification + `checker.sh` → `CHECKER: KEEP` (SOP-8) |
 | Task in a `[P]` group   | Standard verification + output conforming to the contract (SOP-8) |
 
@@ -142,9 +143,11 @@ out of it, but **diluting** it. Rules (valid for any agent):
 
 ## SOP-7 — Rubric loop (for outputs that tests cannot verify)
 
-`verify.sh` covers code: binary result, no opinion. But when the deliverable
-is a document, a report, an analysis or a text, a test cannot give PASS. For
-these tasks the "Verification" column says `rubric` and this cycle applies.
+Separate content judgment from deterministic checks. Use `rubric` only for
+repeatable work with measurable criteria that can be judged independently
+and completed without human input midway. Otherwise choose `user review`
+and record the user's decision before closing. Both routes require any
+applicable SOP-11 file checks. The cycle below applies only to `rubric`.
 
 **In the plan, before starting the task**, declare the rubric: 3-5 measurable
 criteria, not adjectives. "Clear" is not a criterion; "every claim has a
@@ -306,9 +309,10 @@ verification is done by `scripts/checker.sh <n> <artifact> [others...]`:
    output should be rejected, not improve it. Three independent checks — is it
    accurate? is it current? do the references hold? — with the "at least two
    out of three" rule and the option to DROP even with two if one defect alone
-   makes the artifact unusable.
+   makes the artifact unusable. A separate mandatory quality check (SOP-11)
+   can veto KEEP even with three positive votes.
 3. The final verdict is computed by the script, not the model: KEEP only if
-   the model says KEEP AND at least two checks are PASS. The answer is
+   the model says KEEP, at least two checks pass and quality permits it. The answer is
    requested as JSON (`prompts/checker.schema.json`; with Codex the schema is
    enforced by the CLI, with other agents the script extracts it tolerantly).
    If unreadable: `CHECKER: ERROR`, no verdict — never a guessed KEEP.
@@ -408,3 +412,54 @@ minutes of reading, no meeting.
 `health_report.sh` shows the last entry at session start. If a diff shows
 lines removed from `PROGRESS.md`, that is an error to fix before committing:
 the log can only get longer.
+
+## SOP-11 — Adaptive quality checks
+
+1. **Select before work.** Identify the audience, destination, risk and
+   actual files to deliver. Run `keel quality FILE [--profile NAME]` or
+   `python3 scripts/quality.py FILE [--profile NAME]`. The file need not
+   exist yet. Universal always applies. Extension hints select documents
+   (PDF, DOCX), presentations (PPTX), spreadsheets (XLSX), multimedia
+   (MP4, MOV, WebM, M4V, MP3, WAV, M4A), research (Markdown, text, RST),
+   frontend (HTML, styles, JSX, TSX, Vue, Svelte), backend (SQL) or
+   infrastructure (Terraform, Dockerfile). Repeat `--profile` for context,
+   e.g. research plus a PDF, or backend for a Python service.
+2. **Scope.** Put profiles, applicable criteria and evidence in the existing
+   Notes and Verification columns. Use one output contract per final file.
+   Explain material exclusions. Never add a cache, queue or service just
+   because it appears in a profile. For content judgment use SOP-7.
+3. **Inspect the delivery.** Run applicable automated checks. Open each final
+   file, inspect all pages, slides or sheets, or play the media. Check
+   accessibility and privacy. Fix defects first. If a viewer is missing or
+   a required check is impossible, leave the task unverified and identify
+   what remains. A critical defect blocks delivery regardless of other scores.
+4. **Record and verify.** For formatted files use `quality --record FILE`
+   with four observations: `--integrity` (viewer and content checks),
+   `--visual` (scope and layout or playback), `--accessibility` and
+   `--privacy`. Use a concrete reason for any inapplicable dimension.
+   Avoid recording sensitive data. Run `verify quality FILE [FILE ...]`
+   and log the result. See the [worked example](https://github.com/matrixfede/keel#adaptive-quality-profiles).
+   For code, record tests and observations in Notes. Keep the existing
+   lint/link checks for Markdown documentation.
+5. **Independent review.** For critical outputs add SOP-8. The reviewer
+   inspects the delivery independently. A failed quality check vetoes KEEP.
+   Formatted files require both a current record and a positive quality
+   result with evidence. Legacy three-check responses remain compatible
+   for other formats. Manual `check --record` attests an independent review
+   including quality in the rationale, and still checks the file record.
+
+**What the script proves.** Explicit verification checks that each file is
+readable and nonempty. It checks PDF boundaries or Office ZIP integrity and
+basic XML parts where applicable. It matches the final bytes to a local
+SHA-256 inspection record in `logs/agent/quality/`. The observations are
+attestations. The script cannot prove a viewer was opened, evaluate aesthetics
+or certify accessibility. Reinspect and record after a change or move.
+
+**Scope of automatic checks.** `verify all` includes recognized formatted
+outputs in active and completed contracts. Without active/completed contracts
+and without a detected Python or JavaScript stack it also looks for standalone
+formatted files recursively, skipping hidden paths, logs, vendor, node_modules,
+temporary Office files and Python caches. Declare contracts to separate inputs
+from outputs. Always use `verify quality FILE` for an individual delivery,
+including files outside automatic discovery. Static, unit and integration
+results cover their named scope only.
