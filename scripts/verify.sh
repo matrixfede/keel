@@ -28,7 +28,14 @@ run()  { echo "  \$ $*"; "$@" || FAIL=1; }
 # Stack detection
 PY=0; JS=0
 [[ -f pyproject.toml || -f setup.py || -f requirements.txt || -n "$(ls -1 ./*.py 2>/dev/null)" ]] && PY=1
-[[ -f package.json ]] && JS=1
+# The pack's OMP discovery manifest has no JS toolchain. Other projects
+# (including ones using Keel as an external plugin) keep normal JS checks.
+if [[ -f package.json ]]; then
+  JS=1
+  if [[ -f adapters/omp/keel.mjs ]] && grep -q '^  "name": "keel-omp",$' package.json; then
+    JS=0
+  fi
+fi
 
 # ─────────────────────────────── STATIC ANALYSIS ───────────────────────────────
 if [[ "$MODE" == "static" || "$MODE" == "all" ]]; then

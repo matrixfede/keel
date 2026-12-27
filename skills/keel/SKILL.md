@@ -7,7 +7,7 @@ description: Plan-driven operating rules for code and documents — plan first i
 
 keel is installed as a plugin: the pack (rules, scripts, prompts, templates) lives in
 the plugin folder — the directory two levels above this file (`${CLAUDE_PLUGIN_ROOT}` in
-Claude Code, `~/.gemini/config/plugins/keel` in Antigravity, or the *keel home* path
+Claude Code, `~/.gemini/config/plugins/keel` in Antigravity, the linked checkout in Oh My Pi, or the *keel home* path
 printed at session start) — while `PLAN.md`, `PROGRESS.md` and `logs/agent/` live in the
 project.
 
@@ -44,7 +44,7 @@ The last line decides, never the impression. In the rules, a path such as
 ## What is enforced, and by what
 
 - **Write time**: a PreToolUse hook (`scripts/hooks/keel_gate.sh`) refuses Write/Edit/
-  apply_patch on any file other than `PLAN.md` while the plan is missing or `DRAFT`.
+  apply_patch (in OMP the extension forwards write/edit/ast_edit) on any file other than `PLAN.md` while the plan is missing or `DRAFT`.
   It is not an error to work around: it is the gate doing its job.
 - **Commit time**: the pre-commit hook installed by `/keel:init` — no code while
   `DRAFT`, no critical ✅ without a valid checker verdict, no broken graph, no line

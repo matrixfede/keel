@@ -275,7 +275,8 @@ runs it:
   the group, no more than 4 tasks (`FANOUT_MAX` ceiling);
 - one session per task, launched together by the available agent CLI
   (`scripts/lib_agent.sh`: Codex with a write sandbox on the workspace only,
-  or Claude Code, Gemini CLI, OpenCode, Copilot, or a `custom` command); each
+  or Claude Code, Gemini CLI, OpenCode, Copilot, Antigravity, Oh My Pi (OMP),
+  or a `custom` command); each
   session receives ONLY its task, the contract, the objective and the active
   requirements — not the main conversation — and opens with `FANOUT WORKER`,
   which in `AGENTS.md` disables the gate and forbids touching

@@ -10,7 +10,7 @@
 
 keel is a small set of markdown rules, templates and shell scripts you drop into
 a repository so that a coding agent — Codex, Claude Code, Google Antigravity,
-Gemini CLI, Cursor, GitHub Copilot, OpenCode, Aider or Pi — works the same way on
+Gemini CLI, Cursor, GitHub Copilot, OpenCode, Aider, Pi or Oh My Pi (OMP) — works the same way on
 every complex task: **plan first, get the plan approved, verify before closing,
 keep an append-only record, and never grade its own work.**
 
@@ -24,7 +24,7 @@ python3 standard library, git.
 
 ## Install
 
-Two ways. **As a plugin** (Claude Code, Codex, Google Antigravity): installed
+Two ways. **As a plugin** (Claude Code, Codex, Google Antigravity, [Oh My Pi](#oh-my-pi-omp)): installed
 once, used in every project, nothing copied. **Copied into the project**: the
 classic way, works with every agent, no plugin system needed. Both can coexist.
 
@@ -66,6 +66,32 @@ The pre-commit hook installed by `/keel:init` carries its own copy of
 `plan_graph.py`, so a collaborator without the plugin — or CI — is held to the
 same four checks. To try a local clone without installing: `claude --plugin-dir /path/to/keel`.
 
+### Oh My Pi (OMP)
+
+Link a stable checkout once. OMP runs the extension with its built-in runtime.
+
+```bash
+git clone https://github.com/matrixfede/keel.git "$HOME/.local/share/keel/omp"
+omp plugin link "$HOME/.local/share/keel/omp"
+omp plugin list
+```
+
+From the root of the project where you want Keel, run the following.
+Passing the directory explicitly keeps nested repositories separate. Initialization
+installs a Git pre-commit hook in that project. Check for an existing hook first.
+
+```bash
+KEEL="$HOME/.local/share/keel/omp"
+bash "$KEEL/bin/keel" init "$PWD"
+AGENT_BACKEND=omp omp
+```
+
+New OMP sessions expose the six Keel skills. In a Keel project the extension
+supplies the rules before the first request and checks native `write`,
+`edit` and `ast_edit` calls against the plan. It does not intercept shell
+commands. You can also use `AGENT_BACKEND=omp` with `bin/keel` without
+installing the extension. See [permissions and examples](adapters/README.md#oh-my-pi-omp).
+
 ### Copied into the project (any agent)
 
 ```bash
@@ -80,7 +106,7 @@ bash adapters/install_adapter.sh claude          # only for Claude Code, Gemini 
 git add -A && git commit -m "chore: add keel"
 ```
 
-Codex, Cursor, Copilot, OpenCode and Pi read `AGENTS.md` natively. Claude Code,
+Codex, Cursor, Copilot, OpenCode, Pi and OMP read `AGENTS.md` natively. Claude Code,
 Gemini CLI and Aider get a one-line bridge file from `adapters/install_adapter.sh`.
 If the project already has an `AGENTS.md`, append keel's to it instead of
 overwriting.
@@ -161,7 +187,7 @@ human — commits.
 | `scripts/checker.sh` | Fresh-context hostile review of critical tasks; verdict file with the artifact's SHA-256 → `CHECKER: KEEP\|DROP`. |
 | `scripts/premortem.sh` | Plan pre-mortem from a fresh context → `PREMORTEM: DONE`. |
 | `scripts/fanout.sh` | One session per task of a parallel group, then a model-free reduction → `FANOUT: PASS\|FAIL`. |
-| `scripts/lib_agent.sh` | The only place an agent CLI is invoked: `codex`, `claude`, `agy`, `gemini`, `opencode`, `copilot`, `custom`. |
+| `scripts/lib_agent.sh` | The only place an agent CLI is invoked: `codex`, `claude`, `agy`, `gemini`, `opencode`, `copilot`, `omp`, `custom`. |
 | `scripts/install_git_hook.sh` | Pre-commit hook: no code while `DRAFT`; no critical `✅` without a valid verdict; no broken graph; no line removed from `PROGRESS.md`. |
 | `scripts/hooks/keel_gate.sh` | The gate enforced at write time via `PreToolUse` (Claude Code, Codex, Antigravity); silent in projects that do not use keel. |
 | `bin/keel` · `scripts/init_project.sh` | One entry point for the scripts wherever the pack lives; `keel init` arms a project (marker, logs, pre-commit hook). |
@@ -225,6 +251,7 @@ agent. What varies is isolated in two places: how an agent reads `AGENTS.md`
 
 | Agent | `AGENTS.md` | Fresh sessions |
 |---|---|---|
+| Oh My Pi (OMP) | native or plugin with write checks | `omp -p --no-session`, tool allowlist and strict JSON schema |
 | Google Antigravity (CLI `agy`, IDE, 2.0 app) | native · or plugin (rules + write-time hook) | `agy -p`, `--sandbox`, `--json-schema`, or `checker` / `arguer` subagents |
 | Codex app · Cursor · Windsurf · VS Code (Claude Code, Copilot) | native | as their CLIs, or `--prompt` / `--record` by hand |
 | Claude Desktop (Cowork), chat apps with a folder attached | first message: "Read `AGENTS.md`…" | `--prompt` / `--record` by hand |

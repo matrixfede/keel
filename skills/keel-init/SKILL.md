@@ -1,18 +1,22 @@
 ---
 name: keel-init
-description: Set up the current project for keel — .keel/ marker, logs/agent/, .gitignore entry and the pre-commit hook with its four deterministic checks. Use when the user asks to enable, install or initialise keel (or "the plan gate") in a project, or when the keel session banner says the project is not set up.
-disable-model-invocation: false
-argument-hint: "[project_dir]"
+description: "Set up the current project for keel — .keel/ marker, logs/agent/, .gitignore entry and the pre-commit hook with its four deterministic checks. Use when the user asks to enable, install or initialise keel (or \"the plan gate\") in a project, or when the keel session banner says the project is not set up."
 ---
 
 # /keel:init — arm keel in this project
 
+Arguments: `[project_dir]`.
+
 Run, from the project root (`KEEL` is the plugin folder two levels above this `SKILL.md`
 — `${CLAUDE_PLUGIN_ROOT}` in Claude Code, `~/.gemini/config/plugins/keel` in Antigravity):
 
+In Oh My Pi, set `KEEL` to the linked checkout before running the command
+(default user link `$HOME/.omp/plugins/node_modules/keel-omp`). Pass the
+intended project root explicitly, especially inside nested repositories.
+
 ```bash
-KEEL="${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}"
-bash "$KEEL/bin/keel" init
+KEEL="${KEEL:-${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}}"
+bash "$KEEL/bin/keel" init "$PWD"
 ```
 
 It is idempotent. It creates in the project:
