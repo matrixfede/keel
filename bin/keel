@@ -4,6 +4,7 @@
 # Usage:
 #   keel init                 set up the current project: .keel/ marker, logs/agent/, .gitignore, pre-commit hook
 #   keel hook                 (re)install the pre-commit hook only
+#   keel quality [args]       show profiles or --record a final inspection (quality --help)
 #   keel verify [mode]        scripts/verify.sh            → VERIFY: PASS|FAIL
 #   keel graph [args]         scripts/plan_graph.py        → GRAPH: OK|FAIL
 #   keel check <n> <file>..   scripts/checker.sh           → CHECKER: KEEP|DROP   (also --prompt / --record / --from)
@@ -27,6 +28,7 @@ case "$cmd" in
   init)      exec bash "$S/init_project.sh" "$@" ;;
   hook)      exec bash "$S/install_git_hook.sh" "$@" ;;
   verify)    exec bash "$S/verify.sh" "$@" ;;
+  quality)   cd "$KEEL_PROJECT" && exec python3 "$S/quality.py" "$@" ;;
   graph)     cd "$KEEL_PROJECT" && exec python3 "$S/plan_graph.py" "$@" ;;
   check|checker) exec bash "$S/checker.sh" "$@" ;;
   premortem) exec bash "$S/premortem.sh" "$@" ;;
@@ -35,6 +37,6 @@ case "$cmd" in
   gate)      exec bash "$S/hooks/keel_gate.sh" "$@" ;;
   home)      echo "$KEEL_HOME" ;;
   project)   echo "$KEEL_PROJECT" ;;
-  help|-h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) echo "keel: unknown command '$cmd' (keel help)"; exit 2 ;;
 esac

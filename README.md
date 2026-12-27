@@ -72,7 +72,7 @@ same four checks. To try a local clone without installing: `claude --plugin-dir 
 git clone https://github.com/matrixfede/keel.git /tmp/keel
 cd /path/to/your/project
 cp -r /tmp/keel/{AGENTS.md,prompts,adapters,scripts,PLAN.template.md,PROGRESS.template.md} .
-mkdir -p docs && cp /tmp/keel/docs/AGENT_SOP.md docs/
+mkdir -p docs && cp -R /tmp/keel/docs/AGENT_SOP.md /tmp/keel/docs/quality docs/
 chmod +x scripts/*.sh scripts/hooks/*.sh adapters/*.sh
 mkdir -p logs/agent && echo "logs/" >> .gitignore
 bash scripts/install_git_hook.sh                 # pre-commit hook, 4 deterministic checks
@@ -104,6 +104,35 @@ overwriting.
 
 To skip the gate once, say so explicitly: "skip the plan".
 
+## Adaptive quality profiles
+
+Use the output name to select relevant [profiles](docs/quality) before work.
+Add a domain explicitly when the filename is ambiguous. For example:
+
+```bash
+bash bin/keel quality out/brief.pdf --profile research
+bash bin/keel quality --profile backend --profile infrastructure
+```
+
+Open the final export in a suitable viewer. Only after successful inspection,
+record the actual observations and verify the same bytes. Example for a
+two-page brief (replace the sample observations with your own):
+
+```bash
+bash bin/keel quality --record out/brief.pdf \
+  --integrity "Opened in Preview, totals match the source table" \
+  --visual "Both pages at 100%, table fits, no clipping" \
+  --accessibility "Headings and reading order checked, chart has text equivalent" \
+  --privacy "Checked metadata and annotations, no internal notes"
+bash bin/keel verify quality out/brief.pdf
+```
+
+The check validates file structure where supported and a matching inspection
+record. Rendering, accessibility and correctness require real review.
+For copy-in use `python3 scripts/quality.py` and `bash scripts/verify.sh`.
+See [SOP-11](docs/AGENT_SOP.md#sop-11--adaptive-quality-checks) for scope,
+automatic selection and failure behavior.
+
 ## Desktop apps too, not only the terminal
 
 keel is files in a folder, so it works wherever an agent works in that folder:
@@ -125,9 +154,9 @@ human — commits.
 | | |
 |---|---|
 | `AGENTS.md` | The rules: planning gate, status marking, verification gate, communication style, working method. Standard `agents.md` file. |
-| `docs/AGENT_SOP.md` | Operating procedures SOP-0 … SOP-10. |
+| `docs/AGENT_SOP.md` | Operating procedures SOP-0 … SOP-11. |
 | `PLAN.template.md` · `PROGRESS.template.md` | Working memory (state) and progress log (append-only history). |
-| `scripts/verify.sh` | Validation gate for code — lint, types, tests, plan graph → `VERIFY: PASS\|FAIL`. |
+| `scripts/verify.sh` | Validation gate for code and inspected files → `VERIFY: PASS\|FAIL`. |
 | `scripts/plan_graph.py` | Reads the plan table as a graph: cycles, fake independence, missing verification or contract, execution waves → `GRAPH: OK\|FAIL`. |
 | `scripts/checker.sh` | Fresh-context hostile review of critical tasks; verdict file with the artifact's SHA-256 → `CHECKER: KEEP\|DROP`. |
 | `scripts/premortem.sh` | Plan pre-mortem from a fresh context → `PREMORTEM: DONE`. |
@@ -139,7 +168,7 @@ human — commits.
 | `hooks.json` · `hooks/` · `skills/` · `agents/` | The plugin surface: session-start rules + write-time gate, six skills, two subagents (`checker`, `arguer`). Manifests in `plugin.json`, `.claude-plugin/`, `.codex-plugin/`. |
 | `prompts/` | Role prompts — research, data, code, arguer (pre-mortem), checker (+ JSON schema). |
 | `adapters/` | Bridge files and the agent compatibility matrix. |
-| `tests/run_tests.sh` | 70 end-to-end checks; no agent CLI or network needed. |
+| `tests/run_tests.sh` | End-to-end and quality checks; no agent CLI or network needed. |
 
 ## What keel puts under each gear
 
@@ -156,8 +185,8 @@ rewritten. Before approval, `premortem.sh` asks a fresh session not "is the plan
 good?" but "it failed — why?", and the top three answers enter the plan with a
 countermeasure each.
 
-**Under the loop.** Outputs a test can't judge (documents, analyses) are verified against
-a rubric of 3–5 measurable criteria approved with the plan. Each pass logs a
+**Under the loop.** One-off or subjective work gets user review. Repeatable,
+independently measurable work without mid-task human input uses a rubric of 3–5 measurable criteria approved with the plan. Each pass logs a
 row — weakest criterion, score, what changed, new score. A score that drops
 stops the loop; a criterion that stays weakest three times is reworded through
 the gate. Two stop conditions, always: success or ceiling.
@@ -168,7 +197,7 @@ contract — file, shape, a runnable check — so the next node can consume the
 result with nobody in between. `fanout.sh` runs a group in parallel and
 reduces without a model. Critical tasks pass through `checker.sh`: a new
 session in a folder holding only a copy of the artifact, three independent
-checks, at least two out of three, verdict computed by the script and sealed
+checks, at least two out of three, a separate quality veto, verdict computed by the script and sealed
 with the artifact's hash so it expires if the file changes.
 
 ## keel is not an orchestrator
@@ -218,7 +247,7 @@ is a JSON schema for structured checker responses.
 ## Tests
 
 ```bash
-bash tests/run_tests.sh        # 70 checks · fake agent backends · Ubuntu and macOS (bash 3.2) in CI
+bash tests/run_tests.sh        # offline checks · fake agent backends · Ubuntu and macOS (bash 3.2) in CI
 ```
 
 ## License

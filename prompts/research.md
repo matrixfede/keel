@@ -17,8 +17,8 @@ Non-negotiables:
   evidence clearly supports one.
 - If you cannot find a reliable answer, write "not found". Do not fill the gap
   with an assumption or a guess.
-- If the result feeds a plan (`PLAN.md`), the task's verification is a rubric
-  (SOP-7): typical criteria — every claim has a dated source; open questions
+- Apply the research profile plus the final format (SOP-11). Use user review
+  unless all four rubric conditions hold (SOP-7). Typical criteria — every claim has a dated source; open questions
   are listed separately; no claim goes beyond what the sources say.
 
 Style: plain language, technical term in parentheses on first use (AGENTS.md §5).

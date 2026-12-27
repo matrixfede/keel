@@ -1,6 +1,6 @@
 ---
 name: keel
-description: Plan-driven operating rules for coding work — plan first in PLAN.md and stop for the user's "go", verify before marking ✅, append-only PROGRESS.md, fresh-context checker for critical tasks. Use at the start of any complex task (implement, add, integrate, refactor, migrate, fix, optimize, extend, rewrite; more than one file or more than three steps), whenever PLAN.md exists in the project, or when the user mentions keel, the plan gate, PLAN.md or PROGRESS.md.
+description: Plan-driven operating rules for code and documents — plan first in PLAN.md and stop for the user's "go", verify before marking ✅, append-only PROGRESS.md, fresh-context checker for critical tasks. Use at the start of any complex task (implement, add, integrate, refactor, migrate, fix, optimize, extend, rewrite; more than one file or more than three steps), whenever PLAN.md exists in the project, or when the user mentions keel, the plan gate, PLAN.md or PROGRESS.md.
 ---
 
 # keel — the operating rules
@@ -30,7 +30,9 @@ Run from the project root. `KEEL` below is the plugin root.
 | Command | Last line |
 |---|---|
 | `bash "$KEEL/bin/keel" graph` | `GRAPH: OK` / `GRAPH: FAIL` — plan table as a graph (SOP-8) |
-| `bash "$KEEL/bin/keel" verify [all\|static\|unit]` | `VERIFY: PASS` / `VERIFY: FAIL` — required before every ✅ |
+| `bash "$KEEL/bin/keel" quality FILE [--profile NAME]` | relevant profiles (SOP-11), use `quality --help` for recording |
+| `bash "$KEEL/bin/keel" verify quality FILE` | `VERIFY: PASS` / `VERIFY: FAIL` — inspect final files first |
+| `bash "$KEEL/bin/keel" verify [all\|static\|unit\|integration]` | `VERIFY: PASS` / `VERIFY: FAIL` — scoped checks |
 | `bash "$KEEL/bin/keel" check <n> <artifact>` | `CHECKER: KEEP` / `DROP` — critical tasks, hash-sealed verdict |
 | `bash "$KEEL/bin/keel" premortem` | `PREMORTEM: DONE` — before the go, if a task is critical or hard to undo |
 | `bash "$KEEL/bin/keel" fanout P1` | `FANOUT: PASS` / `FAIL` — parallel group, approved plans only |

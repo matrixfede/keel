@@ -35,6 +35,11 @@ Last update: <ISO-8601> | Session: <n> | Log: `PROGRESS.md`
 
 Status legend: ⬜ todo · 🔄 in progress · ✅ done · ⛔ blocked
 
+<!-- SOP-11: use Notes for profiles, audience, destination and evidence.
+     Example for a one-off PDF: Verification = verify.sh quality out/brief.pdf + user review.
+     Notes = documents + research, board, screen, totals reconciled, all pages inspected.
+     Use rubric only when all four SOP-7 conditions hold. -->
+
 ## Contracts
 
 <!-- Mandatory for tasks in parallel groups; recommended for every task that

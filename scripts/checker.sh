@@ -18,7 +18,7 @@
 #   scripts/checker.sh --from <task#> <response_file> <artifact> [...]
 #       reads a checker response saved from a session opened elsewhere (a Claude Code
 #       `checker` subagent, a web chat) and computes the verdict exactly as in run mode:
-#       the script decides, not the model — KEEP needs the model's KEEP AND 2 checks out of 3
+#       the script decides, not the model — KEEP needs the model's KEEP AND 2 checks out of 3, subject to the quality veto
 #
 # For a diff: first `git diff > logs/agent/task<N>.diff`, then pass that file.
 # Result: last line "CHECKER: KEEP" or "CHECKER: DROP" (exit 1) — "CHECKER: ERROR" (exit 2).
@@ -39,6 +39,10 @@ usage() { sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 write_verdict() {   # write_verdict <task> <mode> <checks> <verdict> <rationale> <art...>
   local task="$1" mode="$2" checks="$3" verdict="$4" rationale="$5"; shift 5
   local f="$LOGDIR/checker_task${task}.txt"
+  if [[ "$verdict" == "KEEP" ]] && ! python3 "$KEEL_HOME/scripts/quality.py" --checker -- "$@"; then
+    verdict=DROP
+    rationale="[missing, stale or invalid final-file inspection] $rationale"
+  fi
   {
     echo "TASK: $task"
     echo "DATE: $(now_iso)"
@@ -63,7 +67,9 @@ write_verdict() {   # write_verdict <task> <mode> <checks> <verdict> <rationale>
 
 build_prompt() {    # build_prompt <prompt_file> <art...>
   local out="$1"; shift
-  { cat "$PROMPT_TPL"; echo; echo "---"; echo; echo "# Artifacts to examine"; echo
+  { cat "$PROMPT_TPL"; echo; echo "---"; echo; echo "# Relevant quality profiles"
+    python3 "$KEEL_HOME/scripts/quality.py" -- "$@" || return 1
+    echo "# Artifacts to examine"; echo
     for a in "$@"; do
       echo "=== ARTIFACT: $(basename "$a") ==="
       if grep -Iq . "$a" 2>/dev/null && [[ $(wc -c < "$a") -lt 120000 ]]; then
@@ -113,7 +119,7 @@ else
 [[ $# -ge 1 ]] || usage
 check_args "$@"
 PROMPT="$LOGDIR/checker_task${TASK}.prompt.md"
-build_prompt "$PROMPT" "$@"
+build_prompt "$PROMPT" "$@" || { echo "CHECKER: ERROR"; exit 2; }
 
 if [[ "$MODE_RUN" == "prompt" ]] || ! agent_available; then
   echo "  prompt written to $PROMPT"
@@ -143,14 +149,25 @@ fi
 # Tolerant reading: pure JSON (codex with schema), JSON inside a ```json block or
 # amid text (claude, gemini, opencode, copilot), or the line format
 # "CHECK-1 ...: PASS|FAIL / VERDICT: KEEP|DROP / RATIONALE: ..." as a last resort.
-PARSED=$(python3 - "$OUT" <<'PY'
-import json, re, sys
+PARSED=$(python3 - "$OUT" "$@" <<'PY'
+import json, os, re, sys
+from pathlib import Path
+sys.path.insert(0, os.path.join(os.environ["KEEL_HOME"], "scripts"))
+from quality import formatted
+requires_quality = any(formatted(Path(name)) for name in sys.argv[2:])
 raw = open(sys.argv[1], encoding="utf-8", errors="replace").read()
 
 def from_json(txt):
     d = json.loads(txt)
     checks = {k: str(d[f"check_{k}"]["result"]).upper() for k in ("accurate", "current", "references")}
-    return checks, str(d["verdict"]).upper(), str(d["rationale"])
+    quality = d.get("check_quality")
+    result = None
+    if "check_quality" in d:
+        result = "FAIL"
+        if (isinstance(quality, dict) and quality.get("result") == "PASS"
+                and isinstance(quality.get("note"), str) and quality["note"].strip()):
+            result = "PASS"
+    return checks, result, str(d["verdict"]).upper(), str(d["rationale"])
 
 def parse(raw):
     try:
@@ -174,10 +191,14 @@ def parse(raw):
     v = re.search(r"VERDICT:\s*(KEEP|DROP)", raw, re.I)
     if not v: raise ValueError("VERDICT missing")
     mo = re.search(r"RATIONALE:\s*(.+)", raw, re.S)
-    return checks, v.group(1).upper(), (mo.group(1) if mo else "").strip()
+    quality = re.search(r"^CHECK-4[^\n]*?:\s*(PASS|FAIL)[ \t]*(.*)$", raw, re.I | re.M)
+    result = None
+    if quality:
+        result = quality.group(1).upper() if quality.group(2).strip() else "FAIL"
+    return checks, result, v.group(1).upper(), (mo.group(1) if mo else "").strip()
 
 try:
-    checks, verdict_model, rationale = parse(raw)
+    checks, quality, verdict_model, rationale = parse(raw)
 except Exception as e:
     print(f"ERROR\t-\t{type(e).__name__}: {e}"); sys.exit(0)
 passes = sum(1 for v in checks.values() if v == "PASS")
@@ -185,12 +206,18 @@ verdict = "KEEP" if (verdict_model == "KEEP" and passes >= 2) else "DROP"
 rationale = str(rationale).replace("\n", " ").strip()
 if verdict_model == "KEEP" and passes < 2:
     rationale = f"[model verdict KEEP downgraded: only {passes}/3 checks passed] " + rationale
+# Legacy three-check responses are accepted only for non-formatted inputs.
+if quality is not None or requires_quality:
+    checks["quality"] = quality or "MISSING"
+    if quality != "PASS":
+        verdict = "DROP"
+        rationale = "[quality failed or unverified] " + rationale
 notes = " ".join(f"{k}={v}" for k, v in checks.items())
 print(f"{verdict}\t{notes}\t{rationale}")
 PY
 )
 IFS=$'\t' read -r VERDICT CHECKS RATIONALE <<< "$PARSED"
-if [[ "$VERDICT" == "ERROR" ]]; then
+if [[ "$VERDICT" != "KEEP" && "$VERDICT" != "DROP" ]]; then
   echo "  checker response unreadable ($RATIONALE) — see $OUT"
   echo "CHECKER: ERROR"; exit 2
 fi

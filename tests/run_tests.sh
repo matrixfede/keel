@@ -23,7 +23,7 @@ echo "═ keel tests ═ bash $BASH_VERSION"
 
 # ── fixture: a fresh copy of the pack inside a git repo ─────────────────────
 R="$WORK/repo"; mkdir -p "$R"
-cp -r "$ROOT"/. "$R"/ ; rm -rf "$R/.git" "$R/tests" "$R/logs"
+cp -r "$ROOT"/. "$R"/ ; rm -rf "$R/.git" "$R/tests" "$R/logs" "$R/PROGRESS.md"
 cd "$R" && git init -q && git config user.email t@t && git config user.name t && git config commit.gpgsign false
 mkdir -p logs/agent out && echo "logs/" > .gitignore
 bash scripts/install_git_hook.sh >/dev/null
@@ -195,6 +195,9 @@ echo "─ syntax"
 for f in scripts/*.sh scripts/hooks/*.sh adapters/*.sh; do bash -n "$f" || bad "syntax $f"; done; ok "bash -n on every script"
 python3 -m py_compile scripts/plan_graph.py scripts/agent_logging.py && ok "py_compile" || bad "py_compile"
 python3 -c 'import json,sys; [json.load(open(p)) for p in sys.argv[1:]]' prompts/checker.schema.json adapters/claude/claude-settings.json adapters/gemini/.gemini/settings.json hooks.json hooks/hooks.json plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json .agents/plugins/marketplace.json .claude-plugin/marketplace.json && ok "json files parse" || bad "json"
+
+echo "─ adaptive quality"
+python3 "$ROOT/tests/test_quality.py" && ok "quality regressions" || bad "quality regressions"
 
 PASS=$(grep -c '^ok$' "$RESULTS"); FAIL=$(grep -c '^bad$' "$RESULTS")
 echo

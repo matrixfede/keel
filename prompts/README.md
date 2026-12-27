@@ -10,7 +10,7 @@ technical term in parentheses, references to the SOPs).
 | `data.md` | data analysis: what it means, not what it contains | API use, analysis tasks |
 | `code.md` | code that works in production, surgical changes | API use |
 | `arguer.md` | adversary / plan pre-mortem | `scripts/premortem.sh` (SOP-9) |
-| `checker.md` + `checker.schema.json` | hostile fresh-context reviewer, 3 checks, KEEP/DROP | `scripts/checker.sh` (SOP-8) |
+| `checker.md` + `checker.schema.json` | hostile fresh-context reviewer, 3 checks + quality veto, KEEP/DROP | `scripts/checker.sh` (SOP-8) |
 
 **Via API**: concatenate `AGENTS.md` + `docs/AGENT_SOP.md` + the role prompt
 into the system-instructions field (see the main README, "API use").
