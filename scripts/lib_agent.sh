@@ -131,10 +131,10 @@ agent_run() {
       local a=(-p --mode text --no-session --no-title --no-tools --no-skills
                --no-context-files --no-rules --no-extensions)
       if [[ "$mode" == "readonly" ]]; then
-        a+=(--tools read,grep,glob)
+        a+=(--tools "read,grep,glob")
       else
         # Called only by fanout.sh after its APPROVED-plan check.
-        a+=(--tools read,grep,glob,edit,write,bash)
+        a+=(--tools "read,grep,glob,edit,write,bash")
       fi
       [[ -n "$model" ]] && a+=(--model "$model")
       [[ -n "$schema" ]] && a+=(--output-schema "$schema" --output-schema-mode strict)

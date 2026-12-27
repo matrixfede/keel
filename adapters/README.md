@@ -54,6 +54,10 @@ AGENT_BACKEND=omp bash "$KEEL/bin/keel" check 4 out/brief.pdf
 AGENT_BACKEND=omp bash "$KEEL/bin/keel" fanout P1
 ```
 
+If you previously linked individual Keel skills into `~/.omp/agent/skills`,
+back up those links outside the discovery directory to avoid duplicate entries.
+Leave any customized checkout intact.
+
 Use the actual task number, reviewed file and approved group. Set
 `AGENT_MODEL` to choose a model, or leave it unset for OMP's configured
 default. The checker requests a strict schema. A reviewer that cannot
