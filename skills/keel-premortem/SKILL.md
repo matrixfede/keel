@@ -5,8 +5,10 @@ description: Run keel's fresh-context pre-mortem on PLAN.md before asking for th
 
 # /keel:premortem — attack the plan before the go (SOP-9)
 
+In Oh My Pi, set `KEEL` to the plugin root two levels above this skill file before running the commands. Use `AGENT_BACKEND=omp` for fresh OMP sessions.
+
 ```bash
-KEEL="${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}"
+KEEL="${KEEL:-${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}}"
 bash "$KEEL/bin/keel" premortem            # with an agent CLI; result in logs/agent/premortem_<stamp>.md
 bash "$KEEL/bin/keel" premortem --prompt   # writes only the prompt, for a session opened by hand
 ```

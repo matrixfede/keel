@@ -50,12 +50,17 @@ echo "merged" > merged.txt
 
 # ── fake agent CLIs ─────────────────────────────────────────────────────────
 FAKE="$WORK/fakebin"; mkdir -p "$FAKE"; : > "$FAKE/argv.log"
-for c in codex claude agy gemini opencode copilot; do
+for c in codex claude agy gemini opencode copilot omp; do
 cat > "$FAKE/$c" <<'EOF'
 #!/usr/bin/env bash
 me=$(basename "$0"); echo "$me $*" >> "$(dirname "$0")/argv.log"
 stdin=""; [[ -t 0 ]] || stdin=$(cat)
 out=""; args=("$@")
+if [[ "$me" == omp ]]; then
+  [[ -n "$stdin" ]] || exit 3
+  [[ "$PWD" != "$KEEL_PROJECT" || "$stdin" == *"FANOUT WORKER"* ]] || exit 3
+  [[ -z "${FAKE_OMP_FAIL:-}" ]] || exit 4
+fi
 # codex writes its last message to the -o file; the others print to stdout
 if [[ "$me" == "codex" ]]; then while [[ $# -gt 0 ]]; do case "$1" in -o) out="$2"; shift;; esac; shift; done; fi
 if grep -q "FANOUT WORKER" <<< "$stdin${args[*]}"; then
@@ -125,7 +130,7 @@ git checkout -q HEAD -- PROGRESS.md; git reset -q
 
 echo "─ checker.sh"
 PATH="$NOAGENT_PATH" bash scripts/checker.sh 3 merged.txt | expect "no agent → prompt mode" "CHECKER: PROMPT"
-for be in codex claude agy gemini opencode copilot; do
+for be in codex claude agy gemini opencode copilot omp; do
   PATH="$AGENT_PATH" AGENT_BACKEND=$be FAKE_ANSWER="Here you go:
 \`\`\`json
 $KEEP3
@@ -146,6 +151,27 @@ grep -q "gemini -p .* --approval-mode plan -o text" "$FAKE/argv.log" && ok "gemi
 grep -q "opencode run --dir .* --agent plan" "$FAKE/argv.log" && ok "opencode argv: run --agent plan" || bad "opencode argv"
 grep -q -- "--allow-all-tools --no-ask-user --deny-tool shell --deny-tool write" "$FAKE/argv.log" && ok "copilot argv: deny shell/write" || bad "copilot argv"
 grep -c "checker_task3.raw.txt" "$FAKE/argv.log" >/dev/null && ok "artifact copied to a temp dir (fresh context), not the repo" || bad "tmp dir"
+
+echo "─ Oh My Pi"
+# An application using copy-in can have its own package.json alongside adapters/omp.
+printf '#!/bin/sh\necho "JS lint invoked"\nexit 1\n' > "$FAKE/npx"; chmod +x "$FAKE/npx"
+PATH="$AGENT_PATH" bash scripts/verify.sh static | expect "OMP manifest alone skips application lint" "VERIFY: PASS"
+cp package.json "$WORK/manifest.json"
+echo '{"name":"app"}' > package.json
+PATH="$AGENT_PATH" bash scripts/verify.sh static | expect "copy-in application still runs JS checks" "JS lint invoked"
+mv "$WORK/manifest.json" package.json
+OMP_ARGS="omp -p --mode text --no-session --no-title --no-tools --no-skills --no-context-files --no-rules --no-extensions"
+grep -qF "$OMP_ARGS --tools read,grep,glob --output-schema $PWD/prompts/checker.schema.json --output-schema-mode strict" "$FAKE/argv.log" && ok "omp: isolated reviewer with strict output schema" || bad "omp review flags"
+PATH="$AGENT_PATH" AGENT_BACKEND=omp FAKE_OMP_FAIL=1 bash scripts/checker.sh 9 merged.txt | expect "omp nonzero exit → ERROR" "CHECKER: ERROR"
+PATH="$AGENT_PATH" AGENT_BACKEND=omp AGENT_MODEL=fixture/demo bash scripts/premortem.sh | expect "omp: pre-mortem" "PREMORTEM: DONE"
+grep -Fxq "$OMP_ARGS --tools read,grep,glob --model fixture/demo" "$FAKE/argv.log" && ok "omp: model override, no schema for pre-mortem" || bad "omp model"
+PATH="$AGENT_PATH" AGENT_BACKEND=omp bash scripts/fanout.sh P1 | expect "omp: approved workers and reduction" "FANOUT: PASS"
+grep -Fxq "$OMP_ARGS --tools read,grep,glob,edit,write,bash" "$FAKE/argv.log" && ok "omp: worker tools" || bad "omp worker flags"
+if command -v node >/dev/null 2>&1; then
+  node "$ROOT/tests/test_omp.mjs" && ok "omp: native events, project scope and batched writes" || bad "omp extension"
+else
+  echo "  skip: OMP extension callbacks require a JS runtime for testing"
+fi
 
 echo "─ premortem.sh"
 PATH="$NOAGENT_PATH" bash scripts/premortem.sh | expect "no agent → prompt mode" "PREMORTEM: PROMPT"

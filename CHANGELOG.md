@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Oh My Pi support for fresh reviews, pre-mortems and approved parallel workers
+  via `AGENT_BACKEND=omp`, verified with OMP 19.8.14.
+- Native OMP plugin with six skills, project-scoped rules and pre-write checks
+  for write, multi-file edit and AST edit. Existing backend priority is unchanged.
+
 ## [1.3.0] — 2026-12-27
 
 ### Added

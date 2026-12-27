@@ -1,10 +1,11 @@
 ---
 name: keel-check
-description: Run keel's fresh-context hostile checker on a critical task's artifact and record the hash-sealed verdict (CHECKER: KEEP|DROP). Use before marking a `critical` task ✅, or when the user asks for a keel check / checker review of a file or diff.
-argument-hint: "<task#> <artifact> [more artifacts]"
+description: "Run keel's fresh-context hostile checker on a critical task's artifact and record the hash-sealed verdict (CHECKER: KEEP|DROP). Use before marking a `critical` task ✅, or when the user asks for a keel check / checker review of a file or diff."
 ---
 
 # /keel:check — the checker (SOP-8)
+
+Arguments: `<task#> <artifact> [more artifacts]`.
 
 Whoever produced an artifact is not a good judge of it. The checker is a NEW context
 that sees only the artifact, runs three independent checks (accurate, current,
@@ -22,12 +23,14 @@ cannot render the file, use a capable independent viewer and record that review.
 
 ## Preferred: a separate CLI session
 
+In Oh My Pi, set `KEEL` to the plugin root two levels above this skill file before running the commands. Use `AGENT_BACKEND=omp` for fresh OMP sessions.
+
 ```bash
-KEEL="${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}"
+KEEL="${KEEL:-${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}}"
 bash "$KEEL/bin/keel" check <n> <artifact> [...]
 ```
 
-Uses the first agent CLI found (codex, claude, agy, gemini, opencode, copilot — `AGENT_BACKEND`
+Uses the first agent CLI found (codex, claude, agy, gemini, opencode, copilot, omp — `AGENT_BACKEND`
 to choose) in a temporary folder holding only a copy of the artifact.
 
 ## In Claude Code or Antigravity without a CLI session: the `checker` subagent
@@ -37,7 +40,7 @@ to choose) in a temporary folder holding only a copy of the artifact.
 2. Save its final answer verbatim to `logs/agent/checker_task<n>.raw.txt`.
 3. Record it — the script parses it and decides:
    ```bash
-   KEEL="${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}"
+   KEEL="${KEEL:-${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}}"
    bash "$KEEL/bin/keel" check --from <n> logs/agent/checker_task<n>.raw.txt <artifact> [...]
    ```
 

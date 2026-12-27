@@ -1,17 +1,19 @@
 ---
 name: keel-init
-description: Set up the current project for keel — .keel/ marker, logs/agent/, .gitignore entry and the pre-commit hook with its four deterministic checks. Use when the user asks to enable, install or initialise keel (or "the plan gate") in a project, or when the keel session banner says the project is not set up.
-disable-model-invocation: false
-argument-hint: "[project_dir]"
+description: "Set up the current project for keel — .keel/ marker, logs/agent/, .gitignore entry and the pre-commit hook with its four deterministic checks. Use when the user asks to enable, install or initialise keel (or \"the plan gate\") in a project, or when the keel session banner says the project is not set up."
 ---
 
 # /keel:init — arm keel in this project
 
+Arguments: `[project_dir]`.
+
 Run, from the project root (`KEEL` is the plugin folder two levels above this `SKILL.md`
 — `${CLAUDE_PLUGIN_ROOT}` in Claude Code, `~/.gemini/config/plugins/keel` in Antigravity):
 
+In Oh My Pi, set `KEEL` to the plugin root two levels above this skill file before running the commands. Use `AGENT_BACKEND=omp` for fresh OMP sessions.
+
 ```bash
-KEEL="${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}"
+KEEL="${KEEL:-${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}}"
 bash "$KEEL/bin/keel" init
 ```
 

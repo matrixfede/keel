@@ -4,6 +4,7 @@
 # Antigravity (auto-detecting the hook JSON contract on stdin).
 #
 # Wired by:
+#   - adapters/omp/keel.mjs                    (Oh My Pi tool_call)
 #   - hooks/hooks.json                          (Claude Code & Codex plugins)
 #   - hooks.json                                (Google Antigravity plugin)
 #   - adapters/claude/claude-settings.json      (Claude Code copy-in)
@@ -56,7 +57,8 @@ else:
     proto = "claude"
     tool = d.get("tool_name") or ""
     ti = d.get("tool_input") or {}
-    files = []
+    # OMP passes project-relative, normalized paths for every target in a batch.
+    files = ti.get("paths", []) if tool.startswith("omp:") else []
     fp = ti.get("file_path") or ti.get("notebook_path") or ti.get("path")
     if fp:
         files.append(str(fp))
@@ -113,8 +115,12 @@ keel_project || allow_out
 GATED=""
 while IFS= read -r f; do
   [[ -n "$f" ]] || continue
-  case "$(basename "$f")" in PLAN.md|PLAN_ARCHIVE.md|PROGRESS.md) continue ;; esac
-  case "$f" in */logs/agent/*|logs/agent/*|*/.keel/*|.keel/*) continue ;; esac
+  if [[ "$TOOL" == omp:* ]]; then
+    case "$f" in PLAN.md|PLAN_ARCHIVE.md|PROGRESS.md|logs/agent/*|.keel/*) continue ;; esac
+  else
+    case "$(basename "$f")" in PLAN.md|PLAN_ARCHIVE.md|PROGRESS.md) continue ;; esac
+    case "$f" in */logs/agent/*|logs/agent/*|*/.keel/*|.keel/*) continue ;; esac
+  fi
   if [[ -n "$ART_DIR" && "$f" == "$ART_DIR"/* ]]; then continue; fi
   GATED="$f"; break
 done <<< "$FILES"

@@ -5,8 +5,10 @@ description: Show the keel state snapshot of the project — plan status and ope
 
 # /keel:status — health report (SOP-2)
 
+In Oh My Pi, set `KEEL` to the plugin root two levels above this skill file before running the commands. Use `AGENT_BACKEND=omp` for fresh OMP sessions.
+
 ```bash
-KEEL="${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}"
+KEEL="${KEEL:-${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/keel}}"
 bash "$KEEL/bin/keel" health
 ```
 

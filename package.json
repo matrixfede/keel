@@ -1,0 +1,11 @@
+{
+  "name": "keel-omp",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Keel planning, verification and adaptive quality profiles for Oh My Pi",
+  "license": "MIT",
+  "omp": {
+    "extensions": ["./adapters/omp/keel.mjs"],
+    "skills": ["./skills"]
+  }
+}
